@@ -117,7 +117,7 @@ public static unsafe class Common
 
     public static IEnumerable<nint> GetPartyMembers()
     {
-        static nint f(uint i) => (nint)GetGameObjectFromPronounID((PronounID)(43 + i));
+        static unsafe nint f(uint i) => (nint)GetGameObjectFromPronounID((PronounID)(43 + i));
         for (uint i = 0; i < 8; i++)
         {
             var address = f(i);
@@ -128,7 +128,7 @@ public static unsafe class Common
 
     public static IEnumerable<nint> GetEnemies()
     {
-        static nint f(uint i) => (nint)GetGameObjectFromPronounID((PronounID)(9 + i));
+        static unsafe nint f(uint i) => (nint)GetGameObjectFromPronounID((PronounID)(9 + i));
         for (uint i = 0; i < 26; i++)
         {
             var address = f(i);
@@ -151,7 +151,7 @@ public static unsafe class Common
     public static bool IsMacroRunning => RaptureShellModule->MacroCurrentLine >= 0;
 
     [HypostasisDebuggable]
-    public static GameObject* UITarget => (GameObject*)*(nint*)((nint)PronounModule + 0x290);
+    public static GameObject* UITarget => PronounModule->UiMouseOverTarget;
 
     private static void InjectMember(string member) => DalamudApi.SigScanner.InjectMember(typeof(Common), null, member);
 

@@ -6,7 +6,7 @@ using System.Reflection;
 using Dalamud.Interface.Utility;
 using Lumina.Excel;
 
-namespace ImGuiNET;
+namespace Dalamud.Bindings.ImGui;
 
 public static partial class ImGuiEx
 {
@@ -216,10 +216,14 @@ public static partial class ImGuiEx
         var sheet = DalamudApi.DataManager.GetExcelSheet<T>();
         if (sheet != null)
         {
-            // Sorting causes crashes if above the current max column limit of 64, so this is required until Dalamud updates ImGui
-            var sortSpecs = ImGui.TableGetSortSpecs();
-            bool usingSort;
-            unsafe
+            usingSort = !sortSpecs.IsNull;
+        }
+
+        if (filteredTableSearchSheetIDs == null || (usingSort && sortSpecs.SpecsDirty))
+        {
+            var rows = sheet.Where(row => row.RowId.ToString() == tableSearchText || GetPropertiesAsStrings(properties, row).Any(valueStr => valueStr.Contains(tableSearchText, StringComparison.CurrentCultureIgnoreCase)));
+
+            if (usingSort)
             {
                 usingSort = sortSpecs.NativePtr != null;
             }
